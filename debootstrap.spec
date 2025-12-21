@@ -12,6 +12,7 @@ Group:		System/Configuration/Packaging
 Url:		https://packages.debian.org/unstable/admin/debootstrap
 BuildArch:	noarch
 
+BuildRequires:	make
 %description
 debootstrap is used to create a Debian base system from scratch,
 without requiring the availability of dpkg or apt. It does this by
