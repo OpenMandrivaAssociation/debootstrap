@@ -20,13 +20,19 @@ and unpacks them into a directory which can then be chrooted into.
 
 %prep
 %setup -qn %{name}
-perl -pi -e 's,qw\(%{_prefix}/lib /lib\),qw\(%{_libdir} /%{_lib}\),' functions
+perl -pi -e 's,qw\(/usr/lib /lib\),qw\(%{_libdir} /%{_lib}\),' functions
 
 %build
 %make
 
 %install
 %makeinstall_std
+# Upstream makefile hardcodes /usr/sbin. The sbindir macro is /usr/bin.
+if [ "%{_sbindir}" != "/usr/sbin" ]; then
+	install -D -m 755 %{buildroot}/usr/sbin/%{name} %{buildroot}%{_sbindir}/%{name}
+	rm -f %{buildroot}/usr/sbin/%{name}
+	rmdir %{buildroot}/usr/sbin || :
+fi
 install -D -m 644 %{name}.8 %{buildroot}%{_mandir}/man8/%{name}.8
 mkdir -p %{buildroot}%{_datadir}/keyrings
 install -m 644 %{SOURCE1} %{buildroot}%{_datadir}/keyrings/
